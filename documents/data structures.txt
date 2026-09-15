@@ -1,0 +1,19 @@
+Data Structures I Used and Reasons for Their Use:
+
+1. Relational Database Tables (SQLite)
+- Description: A dynamic, tabular data structure where data is organized into rows (records) and columns (attributes). In our system, the 'parking' table stores the 'id', 'plate_number', 'entry_time', and 'status'.
+- Reason for use: A dynamic database is required to persistently store vehicle records on arrival and process them on exit[cite: 1]. A table allows for highly efficient querying, such as instantly checking if a specific license plate is already parked inside, or filtering out cars that have already exited.
+
+2. Dictionaries (Hash Maps)
+- Description: A collection of key-value pairs where each unique key maps to a specific value.
+- Reason for use: 
+  * Data Parsing: Flask automatically uses dictionary-like structures to capture and parse form data submitted by the user. It provides O(1) constant time lookup to grab the license plate instantly.
+  * Receipt Generation: We used a dictionary to map labels (like "Amount Due") to their calculated values. This made it incredibly easy to pass the data to the HTML template and loop through it to build the receipt.
+
+3. Tuples
+- Description: An ordered, immutable (unchangeable) collection of items. 
+- Reason for use: We used tuples to securely pass parameters from Python into our SQL database queries (e.g., (plate_number, entry_time)). Because tuples cannot be altered after creation, they ensure data integrity during transit and protect the database against SQL injection attacks.
+
+4. Datetime Objects
+- Description: A specialized data structure used in Python to represent and manipulate dates and times down to the microsecond.
+- Reason for use: The core requirement of the system is to automatically calculate the total time spent in the parking and the amount to pay when exiting[cite: 1]. Datetime objects allow us to effortlessly subtract the exit time from the entry time to get a precise duration, which we then convert into total hours, minutes, and seconds.

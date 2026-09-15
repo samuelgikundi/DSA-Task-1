@@ -1,0 +1,84 @@
+# Algorithm
+
+This document describes the core logic of the Smart Parking System in
+pseudocode, before any implementation in code.
+
+## 1. Check Availability (before entry)
+
+Used by a display board, app, or gate sensor to tell a driver whether to
+bother entering.
+
+
+## 2. Vehicle Entry
+
+Runs when a vehicle arrives at the gate/entrance.
+
+slot = getNearestFreeSlot(vehicleType)   # from free-slot pool
+ticket = Ticket(
+    ticketId = generateUniqueId(),
+    plateNumber = plateNumber,
+    vehicleType = vehicleType,
+    slotId = slot.id,
+    entryTime = currentTime(),
+    status = "ACTIVE"
+)
+
+markSlotOccupied(slot.id)
+availableSlots[vehicleType] -= 1
+
+saveTicket(ticket)
+RETURN ticket
+
+
+## 3. Vehicle Exit / Billing
+
+Runs when a vehicle leaves and presents its ticket.
+
+exitTime = currentTime()
+durationMinutes = exitTime - ticket.entryTime
+fee = calculateFee(durationMinutes, ticket.vehicleType)
+
+ticket.exitTime = exitTime
+ticket.amount = fee
+ticket.status = "PAID"
+saveTicket(ticket)
+
+freeSlot(ticket.slotId)
+availableSlots[ticket.vehicleType] += 1
+
+RETURN { duration: durationMinutes, fee: fee }
+
+
+## 4. Fee Calculation
+
+Calculates the fee based strictly on the client's tiered pricing structure.
+
+durationMinutes = exitTime - entryTime
+
+IF durationMinutes <= 30:
+    RETURN 0
+ELSE IF durationMinutes <= 120:
+    RETURN 50
+ELSE IF durationMinutes <= 240:
+    RETURN 100
+ELSE IF durationMinutes <= 360:
+    RETURN 300
+ELSE:
+    RETURN 500
+
+
+## 5. Slot Assignment Strategy
+
+Free slots for each vehicle type are kept in a **min-heap**, ordered by slot
+number. This means:
+- `getNearestFreeSlot()` always pops the lowest-numbered free slot → O(log n)
+- `freeSlot()` pushes the slot back onto the heap → O(log n)
+- Slots fill up compactly (lower-numbered slots preferred) instead of
+  scattering across the lot
+
+## Notes on Concurrency
+
+In a real (multi-gate) deployment, `vehicleEntry` and `vehicleExit` must be
+wrapped in a transaction / lock on the slot record, to prevent two vehicles
+being assigned the same slot at the same time. This is expanded on in the
+database schema.    

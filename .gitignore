@@ -1,0 +1,6 @@
+# Ignore Python cache folders and compiled files
+__pycache__/
+*.pyc
+
+# Ignore the local SQLite database file so test data isn't uploaded
+parking_system.db
